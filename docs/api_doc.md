@@ -465,3 +465,41 @@ All endpoints require `authenticate`.
   - `instapay_receiver_phone`: string 10–20 chars (`/^[0-9+\-\s()]+$/`)
 - **Response `200`**: updated admin `data.settings`
 
+---
+
+## 13. Complaints (`/api/v1/complaints`)
+
+All endpoints require `authenticate`.
+
+### `POST /api/v1/complaints`
+- **Access**: `client`
+- **Body** (`.strict()`):
+  - `phone`: Egyptian mobile string matching `/^01[0125][0-9]{8}$/` (required)
+  - `title`: trimmed string, 8–50 chars (required)
+  - `description`: trimmed string, 1–500 chars (required)
+  - `booking`: optional Booking ObjectId (if provided, must exist `404` and belong to `req.user._id` `403`)
+- **Response `201`**: `data.complaint` (`status: "pending"`, `adminNotes` excluded from client responses)
+
+### `GET /api/v1/complaints`
+- **Access**: `client`, `admin`
+- **Query** (`.strict()`): `page`, `limit`, `status` (`pending` | `in_progress` | `resolved` | `closed`)
+- **Behavior**: Clients see only their own complaints (`adminNotes` excluded); Admins see all complaints (`adminNotes` included). Sorted by `createdAt: -1`.
+- **Response `200`**: `data: { complaints, pagination }`
+
+### `GET /api/v1/complaints/:id`
+- **Access**: `client`, `admin`
+- **Behavior**: Admins can view any complaint (with `adminNotes`); Clients can only view their own (`404` if missing or owned by another client, without `adminNotes`).
+- **Response `200`**: `data.complaint`
+
+### `PATCH /api/v1/complaints/:id`
+- **Access**: `admin`
+- **Body** (`.strict()`, at least one field required):
+  - `status`: `"pending" | "in_progress" | "resolved" | "closed"`
+  - `adminNotes`: trimmed string, max 1000 chars (omitting preserves existing note)
+- **Allowed Status Transitions**:
+  - `pending` → `in_progress`, `resolved`
+  - `in_progress` → `resolved`
+  - `resolved` → `in_progress`, `closed`
+  - `closed` → none (`400` on any transition)
+- **Response `200`**: updated `data.complaint` (with `adminNotes`)
+

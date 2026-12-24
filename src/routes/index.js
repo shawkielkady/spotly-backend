@@ -10,6 +10,7 @@ import bookingRoutes from "../modules/bookings/bookings.routes.js";
 import paymentsRoutes from "../modules/payements/payments.routes.js";
 import reviewsRoutes from "../modules/reviews/reviews.routes.js";
 import settingsRoutes from "../modules/settings/settings.routes.js";
+import complaintsRoutes from "../modules/complaints/complaints.routes.js";
 const router = Router();
 
 router.use("/auth", authRoutes);
@@ -23,5 +24,6 @@ router.use("/bookings", bookingRoutes);
 router.use("/payments", paymentsRoutes);
 router.use("/reviews", reviewsRoutes);
 router.use("/settings", settingsRoutes);
+router.use("/complaints", complaintsRoutes);
 
 export default router;
