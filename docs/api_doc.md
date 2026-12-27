@@ -503,3 +503,150 @@ All endpoints require `authenticate`.
   - `closed` → none (`400` on any transition)
 - **Response `200`**: updated `data.complaint` (with `adminNotes`)
 
+---
+
+## 14. Admin Dashboard (`/api/v1/dashboard`)
+
+All endpoints require `authenticate` + `authorize("admin")`. Unauthenticated requests return `401`; non-admin (`client`) or deactivated admin accounts return `403`.
+
+### `GET /api/v1/dashboard/overview`
+- **Access**: `admin`
+- **Behavior**: Returns platform summary counts computed concurrently via `Promise.all()`.
+  - `clientsCount`: users with `role: "client"` only
+  - `publishedSpacesCount`: spaces with `status: "published"`
+  - `pendingBookingsCount`: bookings with `status: "pending"`
+  - `approvedBookingsCount`: bookings with `status: "approved"`
+  - `pendingPaymentsCount`: payments with `status: "pending_verification"`
+- **Response `200`**:
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Dashboard overview retrieved successfully",
+  "data": {
+    "clientsCount": 12,
+    "publishedSpacesCount": 8,
+    "pendingBookingsCount": 4,
+    "approvedBookingsCount": 15,
+    "pendingPaymentsCount": 3
+  }
+}
+```
+
+### `GET /api/v1/dashboard/bookings-chart`
+- **Access**: `admin`
+- **Behavior**: Returns booking creation counts per day for the last 7 consecutive UTC calendar days (including today), sorted oldest to newest. Includes all booking statuses and fills days without bookings with `count: 0`.
+- **Response `200`**:
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Bookings chart retrieved successfully",
+  "data": [
+    { "date": "2026-12-21", "count": 2 },
+    { "date": "2026-12-22", "count": 0 },
+    { "date": "2026-12-23", "count": 5 },
+    { "date": "2026-12-24", "count": 1 },
+    { "date": "2026-12-25", "count": 0 },
+    { "date": "2026-12-26", "count": 3 },
+    { "date": "2026-12-27", "count": 2 }
+  ]
+}
+```
+
+### `GET /api/v1/dashboard/payments-chart`
+- **Access**: `admin`
+- **Behavior**: Returns payment creation counts per day (by `createdAt`, not revenue or verification date) for the last 7 consecutive UTC calendar days (including today), sorted oldest to newest. Includes all payment statuses (`pending_verification`, `verified`, `rejected`) and fills days without payments with `count: 0`.
+- **Response `200`**:
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Payments chart retrieved successfully",
+  "data": [
+    { "date": "2026-12-21", "count": 1 },
+    { "date": "2026-12-22", "count": 0 },
+    { "date": "2026-12-23", "count": 2 },
+    { "date": "2026-12-24", "count": 0 },
+    { "date": "2026-12-25", "count": 0 },
+    { "date": "2026-12-26", "count": 1 },
+    { "date": "2026-12-27", "count": 1 }
+  ]
+}
+```
+
+### `GET /api/v1/dashboard/recent-bookings`
+- **Access**: `admin`
+- **Behavior**: Returns up to 5 most recently created bookings (`createdAt: -1`) with populated client name and space title. Excludes sensitive user data.
+- **Response `200`**:
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Recent bookings retrieved successfully",
+  "data": [
+    {
+      "id": "676e8f1a2b3c4d5e6f7a8b9c",
+      "bookingCode": "SPT-A1B2C3D4E5",
+      "clientName": "Sara Mahmoud",
+      "spaceTitle": "Downtown Flagship Kiosk",
+      "startDate": "2026-12-25T00:00:00.000Z",
+      "endDate": "2026-12-28T00:00:00.000Z",
+      "totalAmount": 1881,
+      "currency": "EGP",
+      "status": "pending",
+      "createdAt": "2026-12-27T10:00:00.000Z"
+    }
+  ]
+}
+```
+
+### `GET /api/v1/dashboard/recent-payments`
+- **Access**: `admin`
+- **Behavior**: Returns up to 5 most recently created payments (`createdAt: -1`) with populated booking code and client name. Excludes sensitive sender/user/receipt details.
+- **Response `200`**:
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Recent payments retrieved successfully",
+  "data": [
+    {
+      "id": "676e8f1a2b3c4d5e6f7a8b9d",
+      "bookingCode": "SPT-A1B2C3D4E5",
+      "clientName": "Omar Hassan",
+      "amount": 1881,
+      "currency": "EGP",
+      "method": "instapay",
+      "status": "verified",
+      "createdAt": "2026-12-27T10:15:00.000Z"
+    }
+  ]
+}
+```
+
+### `GET /api/v1/dashboard/recent-spaces`
+- **Access**: `admin`
+- **Behavior**: Returns up to 5 most recently created spaces across all statuses (`draft`, `published`, `archived`), sorted by `createdAt: -1`, with cover image URL (`null` if none), category name, and city name.
+- **Response `200`**:
+```json
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "Recent spaces retrieved successfully",
+  "data": [
+    {
+      "id": "676e8f1a2b3c4d5e6f7a8b9e",
+      "title": "Downtown Flagship Kiosk",
+      "coverImage": "https://res.cloudinary.com/demo/image/upload/cover.png",
+      "categoryName": "Kiosk",
+      "cityName": "Cairo",
+      "pricePerDay": 500,
+      "status": "published",
+      "isFeatured": true,
+      "createdAt": "2026-12-27T09:00:00.000Z"
+    }
+  ]
+}
+```
+

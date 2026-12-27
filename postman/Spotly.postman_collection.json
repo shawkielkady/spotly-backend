@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Spotly Backend API",
-    "description": "Complete Postman Collection v2.1 for Spotly Backend API (/api/v1). Covers Health, Auth, Users, Categories, Cities, Districts, Spaces (including Featured Spaces), Favorites, Bookings, Payments, Reviews, and Settings.",
+    "description": "Complete Postman Collection v2.1 for Spotly Backend API (/api/v1). Covers Health, Auth, Users, Categories, Cities, Districts, Spaces (including Featured Spaces), Favorites, Bookings, Payments, Reviews, Settings, Complaints, and Admin Dashboard.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -3589,6 +3589,327 @@
                   "pm.test(\"Updated complaint includes adminNotes\", function () {",
                   "  const c = pm.response.json().data.complaint;",
                   "  pm.expect(c).to.have.property(\"adminNotes\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "N. Admin Dashboard",
+      "description": "Admin-only analytics, 7-day UTC charts, and recent activity endpoints.",
+      "item": [
+        {
+          "name": "Get Dashboard Overview (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "overview"
+              ]
+            },
+            "description": "Returns platform summary counts: clientsCount, publishedSpacesCount, pendingBookingsCount, approvedBookingsCount, and pendingPaymentsCount (admin only).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is valid JSON with success=true\", function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.be.an(\"object\");",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Returns all overview count fields\", function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d).to.have.all.keys(",
+                  "    \"clientsCount\",",
+                  "    \"publishedSpacesCount\",",
+                  "    \"pendingBookingsCount\",",
+                  "    \"approvedBookingsCount\",",
+                  "    \"pendingPaymentsCount\"",
+                  "  );",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Bookings Chart (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/bookings-chart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "bookings-chart"
+              ]
+            },
+            "description": "Returns booking creation counts for the last 7 consecutive UTC calendar days (including today), covering all booking statuses (admin only).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is valid JSON with success=true\", function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.be.an(\"object\");",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Returns 7 chronological day buckets\", function () {",
+                  "  const list = pm.response.json().data;",
+                  "  pm.expect(list).to.be.an(\"array\").with.lengthOf(7);",
+                  "  list.forEach((item) => {",
+                  "    pm.expect(item).to.have.all.keys(\"date\", \"count\");",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Payments Chart (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/payments-chart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "payments-chart"
+              ]
+            },
+            "description": "Returns payment creation counts (all statuses, by createdAt) for the last 7 consecutive UTC calendar days including today (admin only).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is valid JSON with success=true\", function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.be.an(\"object\");",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Returns 7 chronological day buckets\", function () {",
+                  "  const list = pm.response.json().data;",
+                  "  pm.expect(list).to.be.an(\"array\").with.lengthOf(7);",
+                  "  list.forEach((item) => {",
+                  "    pm.expect(item).to.have.all.keys(\"date\", \"count\");",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Recent Bookings (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/recent-bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "recent-bookings"
+              ]
+            },
+            "description": "Returns up to 5 most recently created bookings with client name and space title (admin only).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is valid JSON with success=true\", function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.be.an(\"object\");",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Returns at most 5 recent bookings\", function () {",
+                  "  const list = pm.response.json().data;",
+                  "  pm.expect(list).to.be.an(\"array\");",
+                  "  pm.expect(list.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Recent Payments (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/recent-payments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "recent-payments"
+              ]
+            },
+            "description": "Returns up to 5 most recently created payments with booking code and client name (admin only).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is valid JSON with success=true\", function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.be.an(\"object\");",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Returns at most 5 recent payments\", function () {",
+                  "  const list = pm.response.json().data;",
+                  "  pm.expect(list).to.be.an(\"array\");",
+                  "  pm.expect(list.length).to.be.at.most(5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Recent Spaces (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/recent-spaces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard",
+                "recent-spaces"
+              ]
+            },
+            "description": "Returns up to 5 most recently created spaces of all statuses with coverImage, categoryName, and cityName (admin only).",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is valid JSON with success=true\", function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.be.an(\"object\");",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Returns at most 5 recent spaces\", function () {",
+                  "  const list = pm.response.json().data;",
+                  "  pm.expect(list).to.be.an(\"array\");",
+                  "  pm.expect(list.length).to.be.at.most(5);",
                   "});"
                 ]
               }

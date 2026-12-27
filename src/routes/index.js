@@ -11,6 +11,7 @@ import paymentsRoutes from "../modules/payements/payments.routes.js";
 import reviewsRoutes from "../modules/reviews/reviews.routes.js";
 import settingsRoutes from "../modules/settings/settings.routes.js";
 import complaintsRoutes from "../modules/complaints/complaints.routes.js";
+import dashboardRoutes from "../modules/dashboard/dashboard.routes.js";
 const router = Router();
 
 router.use("/auth", authRoutes);
@@ -25,5 +26,6 @@ router.use("/payments", paymentsRoutes);
 router.use("/reviews", reviewsRoutes);
 router.use("/settings", settingsRoutes);
 router.use("/complaints", complaintsRoutes);
+router.use("/dashboard", dashboardRoutes);
 
 export default router;
